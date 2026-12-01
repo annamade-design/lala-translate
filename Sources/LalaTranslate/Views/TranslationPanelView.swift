@@ -13,7 +13,10 @@ struct TranslationPanelView: View {
                     if let request = service.request {
                         Text(request.text).textSelection(.enabled)
                         actions(text: request.text, language: request.source)
-                        Text("\(LanguagePreference.name(request.source ?? "auto")) → \(LanguagePreference.name(request.target))").font(.caption).foregroundStyle(.secondary)
+                        if let source = request.source {
+                            Text("\(LanguagePreference.name(source)) → \(LanguagePreference.name(request.target))")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
                     }
                     if service.busy { ProgressView().controlSize(.small) }
                     if let result = service.result { Divider(); Text(result.translated).font(.title3).textSelection(.enabled); actions(text: result.translated, language: result.target) }
@@ -24,7 +27,7 @@ struct TranslationPanelView: View {
             Text("Translations are processed using Apple's Translation framework.").font(.caption2).foregroundStyle(.tertiary)
         }.padding(20).frame(width: 400, height: 360)
         .background(.regularMaterial)
-        .background { if let request = service.request { TranslationTaskHost(request: request, service: service).id(request.id) } }
+        .background { if let request = service.request, request.source != nil { TranslationTaskHost(request: request, service: service).id(request.id) } }
         .onExitCommand(perform: close)
     }
     private func actions(text: String, language: String?) -> some View {

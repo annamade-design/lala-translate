@@ -8,7 +8,7 @@
 
 无需账号。无需 API Key。不使用第三方翻译服务。
 
-**[下载 v0.1.1 Beta](https://github.com/annamade-design/lala-translate/releases/tag/v0.1.1-beta)**
+**[下载 v0.1.2 Beta](https://github.com/annamade-design/lala-translate/releases/download/v0.1.2-beta/LalaTranslate-v0.1.2-beta-macOS-arm64.zip)** · [发布说明和 SHA-256](https://github.com/annamade-design/lala-translate/releases/tag/v0.1.2-beta)
 
 macOS 15+ · Apple Silicon · Beta
 
@@ -19,7 +19,7 @@ macOS 15+ · Apple Silicon · Beta
 ## 快速开始
 
 1. 下载最新的 Beta 版本。
-2. 解压 `LalaTranslate-v0.1.1-beta-macOS-arm64.zip`。
+2. 解压 `LalaTranslate-v0.1.2-beta-macOS-arm64.zip`。
 3. 将 `Lala Translate.app` 移动到「应用程序」文件夹 `/Applications`。
 4. 打开 Lala Translate。
 5. 前往「系统设置 → 隐私与安全性 → 辅助功能」，为 Lala Translate 开启辅助功能权限。
@@ -58,7 +58,7 @@ macOS 15+ · Apple Silicon · Beta
 - 菜单栏仍提供 **Translate Selected Text** 操作。
 - 通过 macOS 辅助功能读取当前选中的文字；无法读取时，在用户主动翻译时使用 Clipboard fallback。
 - 不后台监听剪贴板，也不会在普通 Command+C 后自动翻译。
-- 中文 → 英文；英文 → 简体中文。v0.1 中 Latin-script text 按英文处理，以提高英文单词和短语的识别稳定性；其他非 Latin 语言在系统支持时可能通过 macOS Natural Language API 识别并翻译为简体中文。
+- 使用 macOS Natural Language 识别原文。简体和繁体中文翻译为英文。含汉字的日文及其他语言在 Apple Translation 支持对应组合时翻译为简体中文。单独选中的短词如果难以识别，但出现在 macOS 英语拼写词典中，会按英语翻译。其他歧义选区可改选较完整的一句话。
 - 原生浮动翻译面板，支持 Speak、Copy 和 Pin。
 - 可选 Launch at Login。
 - 无账号、无 API Key、不使用第三方翻译 API，也不保存翻译历史。

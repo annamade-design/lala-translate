@@ -8,11 +8,49 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(LanguagePreference.target(for: "fr"), "zh-Hans")
         XCTAssertEqual(LanguagePreference.target(for: nil), "zh-Hans")
     }
-    func testRealLanguageDetection() {
-        XCTAssertEqual(LanguagePreference.source(for: "This is a translation test."), "en")
-        XCTAssertTrue(LanguagePreference.source(for: "这是一个翻译测试。")?.hasPrefix("zh") == true)
-        XCTAssertTrue(LanguagePreference.source(for: "這是一個翻譯測試。")?.hasPrefix("zh") == true)
+    func testLanguageDetectionAndRouting() {
+        for (text, expectedSource) in LanguageDetectionFixtures.recognized {
+            let source = LanguagePreference.source(for: text)
+            XCTAssertEqual(source, expectedSource, text)
+            XCTAssertEqual(LanguagePreference.target(for: source), expectedSource.hasPrefix("zh") ? "en" : "zh-Hans", text)
+        }
     }
+
+    func testAmbiguousAndNonLinguisticText() {
+        for text in LanguageDetectionFixtures.ambiguous {
+            XCTAssertNil(LanguagePreference.source(for: text), text)
+        }
+    }
+
+    @MainActor func testShortEnglishWordsStartTranslation() {
+        let service = TranslationService()
+        for word in ["open", "no", "test"] {
+            service.submit(word)
+            XCTAssertEqual(service.request?.text, word)
+            XCTAssertEqual(service.request?.source, "en")
+            XCTAssertEqual(service.request?.target, "zh-Hans")
+            XCTAssertTrue(service.busy)
+            XCTAssertNil(service.message)
+        }
+    }
+
+    @MainActor func testAmbiguousTextDoesNotStartTranslation() {
+        let service = TranslationService()
+        service.submit("Hello world")
+        let previousRequest = service.request?.id
+        service.submit("東京")
+        XCTAssertNotEqual(service.request?.id, previousRequest)
+        XCTAssertEqual(service.request?.text, "東京")
+        XCTAssertNil(service.request?.source)
+        XCTAssertFalse(service.busy)
+        XCTAssertNil(service.result)
+        XCTAssertEqual(service.message, "无法识别语言，请选择较完整的一句话。")
+        service.submit("今日は東京で本を買いました。")
+        XCTAssertEqual(service.request?.source, "ja")
+        XCTAssertTrue(service.busy)
+        XCTAssertNil(service.message)
+    }
+
     func testInputBoundaries() throws {
         XCTAssertThrowsError(try SelectionError.validate(" \n\t"))
         XCTAssertThrowsError(try SelectionError.validate(String(repeating: "字", count: 10_001)))

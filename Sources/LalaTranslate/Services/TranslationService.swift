@@ -10,7 +10,10 @@ final class TranslationService: ObservableObject {
     func submit(_ text: String) {
         if busy, request?.text == text { return }
         let source = LanguagePreference.source(for: text)
-        result = nil; message = nil; needsPermission = false; busy = true
+        result = nil
+        message = source == nil ? "无法识别语言，请选择较完整的一句话。" : nil
+        needsPermission = false
+        busy = source != nil
         request = TranslationRequest(text: text, source: source, target: LanguagePreference.target(for: source))
     }
     func showError(_ error: SelectionError) {
@@ -19,20 +22,16 @@ final class TranslationService: ObservableObject {
     }
     func cancel() { request = nil; busy = false }
     func run(_ request: TranslationRequest, session: TranslationSession) async {
+        guard let source = request.source else { return }
         do {
             let availability = LanguageAvailability()
             let target = Locale.Language(identifier: request.target)
-            let status: LanguageAvailability.Status
-            if let source = request.source {
-                status = await availability.status(from: Locale.Language(identifier: source), to: target)
-            } else {
-                status = try await availability.status(for: request.text, to: target)
-            }
+            let status = await availability.status(from: Locale.Language(identifier: source), to: target)
             guard self.request?.id == request.id, !Task.isCancelled else { return }
             if status == .unsupported {
                 message = "Apple 翻译暂不支持这组语言。"; busy = false; return
             }
-            if status == .supported, request.source != nil {
+            if status == .supported {
                 message = "请在系统提示中下载翻译语言；首次下载可能需要一些时间。"
                 try await session.prepareTranslation()
             }
